@@ -2,62 +2,51 @@
 
 **MCP server and pay-per-call API for AI agents.** For any French commune, it returns the natural-disaster decrees (*arrêtés de catastrophe naturelle*, "CatNat") published in the Journal officiel, and tells whether the 30-day window to file a home-insurance claim is still open, with the exact deadline and the number of days left.
 
-- **MCP endpoint (streamable HTTP):** `https://catnat.amacunia.fr/mcp`
-- **REST endpoint:** `GET https://catnat.amacunia.fr/v1/catnat?communes=75056,13055`
-- **Free sample:** https://catnat.amacunia.fr/v1/exemple
-- **Docs for agents:** https://catnat.amacunia.fr/llms.txt
-- **Price:** 0.01 USDC per call (1 to 50 communes per call), paid with the [x402](https://x402.org) protocol on Base. No account, no API key, no subscription.
-- **Official MCP Registry:** `fr.amacunia/france-catnat-natural-disaster-claim-deadline`
-
 ## Why it exists
 
 In France, damage from floods, mudslides, drought subsidence (*sécheresse*, clay shrink-swell) and other natural perils is covered by home insurance only once the State publishes a CatNat decree in the Journal officiel. From that day, the policyholder has **30 days** to file a claim (art. L125-2 Code des assurances). Miss it and the insurer may refuse.
 
 The decree lists hundreds of communes at once, and nobody tells the residents. Brokers, loss adjusters, property managers and notaries have to watch the Journal officiel themselves. This server does the watching and the date arithmetic: one call, up to 50 communes, every decree, every open deadline.
 
+<!-- genere:debut -->
+## At a glance
+
+- **MCP endpoint (streamable HTTP):** `https://catnat.amacunia.fr/mcp`
+- Service version: 0.6.5
+- **Official MCP Registry:** `fr.amacunia/france-catnat-natural-disaster-claim-deadline`
+- **Free sample:** https://catnat.amacunia.fr/v1/exemple
+- **Docs for agents:** https://catnat.amacunia.fr/llms.txt and https://catnat.amacunia.fr/openapi.json
+- Paid with the [x402](https://x402.org) protocol, USDC on Base. No account, no API key, no subscription.
+
 ## Tools
+
+1 paid tool, 1 free tool.
 
 | Tool | Price | What it does |
 |---|---|---|
-| `catnat_lookup` | 0.01 USDC (x402) | Decrees and open claim deadlines for 1 to 50 INSEE commune codes |
-| `catnat_example` | free | A real answer (Paris, Seine flood of 2018, computed as of 2018-03-01) to see the output shape |
+| `catnat_example` | free | Free sample: real output for Marseille (13055) as of 2026-11-11, with two claim windows open. |
+| `catnat_lookup` | 0.01 USDC (x402) | Use this when you need to know whether a natural disaster was officially recognized in a French commune and whether a home-insurance claim can still be filed. |
 
-**Input of `catnat_lookup`:** `communes`, a string of 1 to 50 INSEE codes separated by commas. INSEE codes are not postal codes: Paris is `75056` (its postal codes run from 75001 to 75020), Marseille is `13055`. Corsica uses `2A` and `2B`.
+## Inputs
 
-## Example output
+### `catnat_lookup`
 
-The Seine flood of January-February 2018. The decree was published on 15 February 2018; the 30th day fell on a Saturday, so the deadline moves to Monday 19 March.
+| Argument | Required | Description |
+|---|---|---|
+| `communes` | yes | 1 to 50 INSEE commune codes, comma-separated (not postal codes): five ASCII digits, or 2A/2B and three digits for Corsica |
+| `free_trial` | no | Set to true to ask for the free trial (3 calls per day per caller, shared with the web route, within a daily cap for the service). Without it, the tool asks for an x402 payment. |
 
-```json
-{
-  "date_calcul": "2018-03-01",
-  "communes_avec_delai_ouvert": 1,
-  "resultats": [{
-    "code_insee": "75056",
-    "commune": "Paris",
-    "delais_ouverts": [{
-      "arrete": "INTE1804348A",
-      "risque": "Inondations et/ou Coulées de Boue",
-      "evenement_debut": "2018-01-15",
-      "evenement_fin": "2018-02-05",
-      "publication_jo": "2018-02-15",
-      "date_limite_declaration": "2018-03-19",
-      "jours_restants": 18,
-      "delai_ouvert": true
-    }],
-    "nombre_arretes_total": 18
-  }],
-  "marche_a_suivre": "Déclarer le sinistre à l'assureur par lettre recommandée…",
-  "source": "Géorisques, base GASPAR (Licence Ouverte 2.0) ; délai : art. L125-2 du code des assurances",
-  "avertissement": "Information, pas un conseil juridique. Vérifier l'arrêté au Journal officiel."
-}
-```
+## HTTP routes
 
-Field names are in French. `delai_ouvert` is true while a claim can still be filed; `jours_restants` is 0 once the window is closed; `marche_a_suivre` (how to file the claim, in French) appears only when a window is open.
+Every route is paid with x402 (HTTP 402, then retry with the payment).
+
+| Route | Price | What it returns |
+|---|---|---|
+| `GET /v1/catnat` | 0.01 USDC | French natural-disaster decrees (CatNat) and insurance claim deadline, by commune |
+
+Free trial: 3 calls per day per caller with `free_trial=1` on `GET /v1/catnat`.
 
 ## Connect
-
-Any MCP client can connect and call `catnat_example`. Calling `catnat_lookup` returns an x402 *payment required* answer: the client must support x402 payments to pay it (see below).
 
 **Claude Code**
 
@@ -81,9 +70,14 @@ claude mcp add --transport http sentinelle-catnat https://catnat.amacunia.fr/mcp
 
 ## Paying with x402
 
-The paid tool follows the x402 MCP convention: the first call returns the payment requirements (scheme `exact`, network Base `eip155:8453`, asset USDC, amount `10000` = 0.01 USDC); the client signs a payment, puts it in the request `_meta` under `x402/payment`, and calls again. The payment is settled only if the tool succeeds: invalid input is never charged.
+The paid tools follow the x402 MCP convention: the first call returns the payment requirements (scheme `exact`, network Base `eip155:8453`, asset USDC); the client signs a payment, puts it in the request `_meta` under `x402/payment`, and calls again. The payment is settled only if the tool succeeds.
 
-A minimal Python client with the official `x402` SDK is in [`examples/pay_mcp.py`](examples/pay_mcp.py). The same service is also sold over plain HTTP (`GET /v1/catnat`, HTTP 402 then retry), which every x402 HTTP client supports.
+A minimal Python client is in [`examples/pay_mcp.py`](examples/pay_mcp.py):
+
+```bash
+PRIVATE_KEY=0x... uv run examples/pay_mcp.py 75056,13055
+```
+<!-- genere:fin -->
 
 ## Data and limits
 

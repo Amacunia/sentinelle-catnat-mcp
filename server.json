@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "fr.amacunia/france-catnat-natural-disaster-claim-deadline",
-  "title": "Sentinelle catnat FR",
-  "description": "French natural-disaster decrees (CatNat) per commune, with the open insurance-claim deadline.",
-  "version": "0.2.1",
+  "title": "France CatNat Natural Disaster Claim Deadline Sentinel",
+  "description": "Is a French commune under a CatNat natural-disaster decree, and until when can claims be filed?",
+  "version": "0.6.5",
   "websiteUrl": "https://catnat.amacunia.fr/",
   "repository": {
     "url": "https://github.com/Amacunia/sentinelle-catnat-mcp",
