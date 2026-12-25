@@ -3,8 +3,17 @@
   "name": "fr.amacunia/france-catnat-natural-disaster-claim-deadline",
   "title": "France CatNat Natural Disaster Claim Deadline Sentinel",
   "description": "Is a French commune under a CatNat natural-disaster decree, and until when can claims be filed?",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "websiteUrl": "https://catnat.amacunia.fr/",
+  "icons": [
+    {
+      "src": "https://catnat.amacunia.fr/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/Amacunia/sentinelle-catnat-mcp",
     "source": "github"

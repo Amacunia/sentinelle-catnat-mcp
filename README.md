@@ -12,7 +12,7 @@ The decree lists hundreds of communes at once, and nobody tells the residents. B
 ## At a glance
 
 - **MCP endpoint (streamable HTTP):** `https://catnat.amacunia.fr/mcp`
-- Service version: 0.6.5
+- Service version: 0.6.6
 - **Official MCP Registry:** `fr.amacunia/france-catnat-natural-disaster-claim-deadline`
 - **Free sample:** https://catnat.amacunia.fr/v1/exemple
 - **Docs for agents:** https://catnat.amacunia.fr/llms.txt and https://catnat.amacunia.fr/openapi.json
